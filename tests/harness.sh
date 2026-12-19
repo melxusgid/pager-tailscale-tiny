@@ -10,7 +10,11 @@ ok()   { printf '  PASS  %s\n' "$*"; }
 bad()  { printf '  FAIL  %s\n' "$*"; fails=$((fails+1)); }
 has()  { grep -q -- "$2" "$1" 2>/dev/null && ok "$3" || bad "$3"; }
 hasnt(){ grep -q -- "$2" "$1" 2>/dev/null && bad "$3" || ok "$3"; }
-mode() { stat -f %Lp "$1" 2>/dev/null || stat -c %a "$1" 2>/dev/null; }
+mode() {
+  m=$(stat -f %Lp "$1" 2>/dev/null)
+  case "$m" in ''|*[!0-9]*) m=$(stat -c %a "$1" 2>/dev/null) ;; esac
+  printf '%s' "$m"
+}
 
 FAKE=$(mktemp -d /tmp/ts_harness.XXXXXX)
 trap 'rm -rf "$FAKE"' EXIT
