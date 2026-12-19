@@ -1,0 +1,15 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: syntax
+        run: bash -n payload.sh && bash -n deploy.sh && bash -n tests/harness.sh
+      - name: harness
+        run: bash tests/harness.sh
